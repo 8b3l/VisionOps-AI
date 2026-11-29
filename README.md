@@ -11,16 +11,21 @@ Under active development — Phase 1: Engineering Foundations
 
 ## Implemented Features
 
-- Real-time webcam video capture
-- Frame resolution and color channel extraction
-- Window-based FPS measurement
-- Per-frame processing latency measurement
+- Real-time video capture
 - Modular software architecture
 - Object-oriented video capture engine
 - Independent performance monitoring
+- FPS and processing latency measurement
 - Exception handling and resource cleanup
 - Structured console logging
-- Automated unit tests for performance metrics
+- Color space conversion (BGR, RGB, Grayscale, HSV)
+- Image resizing and interpolation
+- Gaussian blur and noise reduction
+- Canny edge detection
+- Binary thresholding
+- Region of Interest (ROI) extraction
+- Automated preprocessing benchmarks
+- 32 automated unit test cases
 
 ## Technology Stack
 
@@ -38,9 +43,15 @@ Under active development — Phase 1: Engineering Foundations
     │   ├── camera.py
     │   ├── metrics.py
     │   ├── display.py
+    │   ├── preprocessing.py
+    │   ├── benchmark.py
     │   └── main.py
     ├── tests/
-    │   └── test_metrics.py
+    │   ├── test_metrics.py
+    │   ├── test_preprocessing.py
+    │   ├── test_filters.py
+    │   ├── test_edges.py
+    │   └── test_roi.py
     ├── requirements.txt
     ├── README.md
     └── .gitignore
@@ -63,38 +74,90 @@ Run the application:
 
     python src/main.py
 
-Press Q or Escape to close the application.
+## Keyboard Controls
+
+| Key | Processing Mode |
+|---|---|
+| 1 | Original |
+| 2 | Grayscale |
+| 3 | HSV Value |
+| 4 | Resize 50% |
+| 5 | Gaussian Blur |
+| 6 | Canny Edge Detection |
+| 7 | Binary Thresholding |
+| 8 | Region of Interest |
+| Q / Esc | Exit application |
 
 ## Testing
 
-Run automated unit tests:
+Run the automated test suite:
 
     python -m pytest -v
 
-The current test suite covers:
+| Test Category | Test Cases |
+|---|---:|
+| Performance Metrics | 8 |
+| Color Conversion and Display | 6 |
+| Resize and Gaussian Blur | 6 |
+| Edge Detection and Thresholding | 6 |
+| Region of Interest | 6 |
+| Total | 32 |
 
-- Frame information extraction
-- FPS calculation
-- Invalid elapsed time handling
-- Latency calculation
-- Performance monitor initialization
-- Independent object state
-- FPS updates using a simulated clock
-- Latency updates
+## Performance Benchmark
 
-## Performance Observations
+Run the preprocessing benchmark:
 
-| Metric | Observed Value |
-|---|---|
-| Resolution | 640 x 480 |
-| Color Channels | 3 (BGR) |
-| Frame Rate | Approximately 30 FPS |
+    python src/benchmark.py
 
-These are preliminary local webcam observations,
-not formal benchmark results.
+### Benchmark Methodology
 
-Processing latency excludes camera acquisition
-and window display operations.
+- Input resolution: 640 x 480
+- Input format: BGR, uint8
+- Captured frames: 30
+- Warm-up iterations per mode: 10
+- Repetitions: 5
+- Measurements per mode: 150
+- Total timed measurements: 1,200
+
+All processing modes use the same captured frames.
+
+### Local Benchmark Results
+
+Recorded on November 29, 2026.
+
+All latency values are in milliseconds.
+
+| Mode | Mean | P50 | P95 | P99 | Max |
+|---|---:|---:|---:|---:|---:|
+| Original | 0.0004 | 0.0003 | 0.0004 | 0.0016 | 0.0099 |
+| Grayscale | 0.0886 | 0.0832 | 0.1210 | 0.1443 | 0.1659 |
+| HSV Value | 0.2155 | 0.2274 | 0.2756 | 0.3856 | 0.4670 |
+| Resize | 0.1360 | 0.1218 | 0.2044 | 0.3090 | 0.3401 |
+| Gaussian Blur | 0.2298 | 0.2156 | 0.3195 | 0.3743 | 0.4243 |
+| Canny | 0.4178 | 0.3694 | 0.8735 | 1.0634 | 1.4687 |
+| Threshold | 0.0850 | 0.0853 | 0.1021 | 0.1170 | 0.1756 |
+| ROI | 0.0181 | 0.0175 | 0.0214 | 0.0339 | 0.0762 |
+
+### Benchmark Observations
+
+- Canny was the most computationally expensive
+  preprocessing mode in this experiment.
+- ROI extraction had a low computational cost.
+- Original mode returns the input frame without
+  performing an image transformation.
+- Percentile metrics reveal latency variation
+  beyond the average processing time.
+
+### Limitations
+
+These preliminary results were collected during a
+single local benchmark experiment.
+
+The benchmark excludes camera acquisition, window
+rendering, network communication, and model inference.
+
+Results may vary depending on hardware, system load,
+image content, and library configuration.
 
 ## Development Progress
 
@@ -103,21 +166,30 @@ and window display operations.
 - Webcam capture
 - FPS and latency measurement
 - Frame information extraction
-- Initial GitHub commit
 
 ### Day 02 — Software Engineering
 
-- Functions and modular architecture
+- Modular architecture
 - Object-oriented programming
-- VideoCaptureEngine class
-- PerformanceMonitor class
-- Exception handling
-- Structured logging
-- Automated unit tests
+- VideoCaptureEngine
+- PerformanceMonitor
+- Exception handling and logging
+- Automated unit testing
+
+### Day 03 — Image Processing
+
+- Pixel manipulation and color spaces
+- Image resizing
+- Gaussian filtering
+- Canny edge detection
+- Binary thresholding
+- ROI extraction
+- Statistical performance benchmarking
+- Expanded automated test suite
 
 ## Roadmap
 
-- Image processing and preprocessing
+- Classical computer vision techniques
 - Object detection with YOLO
 - Object tracking
 - Custom dataset preparation

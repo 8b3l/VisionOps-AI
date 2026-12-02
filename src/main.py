@@ -3,11 +3,12 @@ import cv2
 import time
 import logging
 
-from camera import VideoCaptureEngine
-from metrics import get_frame_info, PerformanceMonitor
-from preprocessing import apply_processing_mode
+from .camera import VideoCaptureEngine
+from .metrics import get_frame_info, PerformanceMonitor
+from .pipeline import process_frame, ANALYSIS_MODES
+from .object_analysis import draw_objects
 
-from display import (
+from .display import (
     prepare_display,
     draw_text,
     show_frame,
@@ -26,39 +27,47 @@ logger = logging.getLogger("VisionOps")
 
 
 def main():
+
     camera = None
     mode = "original"
 
     modes = {
-    ord("1"): "original",
-    ord("2"): "grayscale",
-    ord("3"): "hsv_value",
-    ord("4"): "resize",
-    ord("5"): "blur",
-    ord("6"): "canny",
-    ord("7"): "threshold",
-    ord("8"): "roi"
+        ord("1"): "original",
+        ord("2"): "grayscale",
+        ord("3"): "hsv_value",
+        ord("4"): "resize",
+        ord("5"): "blur",
+        ord("6"): "canny",
+        ord("7"): "threshold",
+        ord("8"): "roi",
+        ord("9"): "contours",
+        ord("e"): "erosion",
+        ord("d"): "dilation",
+        ord("o"): "opening",
+        ord("c"): "closing",
+        ord("r"): "red",
+        ord("g"): "green",
+        ord("b"): "blue"
     }
- 
+
     try:
-        logger.info(
-     "Controls: 1=Original, 2=Gray, "
-     "3=HSV Value, 4=Resize, 5=Blur, "
-     "6=Canny, 7=Threshold, 8=ROI"
-     )
+        logger.info("Starting VisionOps AI")
 
         camera = VideoCaptureEngine(source=0)
 
         logger.info("Camera connected successfully")
+
         logger.info(
-            "Controls: 1=Original, 2=Gray, "
-            "3=HSV Value, 4=Resize, 5=Blur, "
-            "6=Canny, 7=Threshold"
+            "Controls: 1-8=Preprocessing, "
+            "9=Contours, E=Erosion, D=Dilation, "
+            "O=Opening, C=Closing, "
+            "R=Red, G=Green, B=Blue"
         )
 
         monitor = PerformanceMonitor()
 
         while True:
+
             ret, frame = camera.read()
 
             if not ret:
@@ -71,7 +80,7 @@ def main():
 
             preprocess_start = time.perf_counter()
 
-            processed_frame = apply_processing_mode(
+            processed_frame, objects = process_frame(
                 frame,
                 mode
             )
@@ -91,11 +100,13 @@ def main():
                 else processed_frame.shape[2]
             )
 
-            display_frame = prepare_display(
-                processed_frame
-            )
+            if mode in ANALYSIS_MODES:
+                display_frame = draw_objects(frame, objects)
+            else:
+                display_frame = prepare_display(processed_frame)
 
             if (output_width, output_height) != (width, height):
+
                 display_frame = cv2.resize(
                     display_frame,
                     (width, height),
@@ -104,41 +115,22 @@ def main():
 
             fps = monitor.update_fps()
 
-            draw_text(
-                display_frame,
-                f"Input: {width}x{height}",
-                (10, 30)
-            )
+            lines = [
+                (f"Input: {width}x{height}", 30),
+                (f"Output: {output_width}x{output_height}", 60),
+                (f"Channels: {channels} -> {output_channels}", 90),
+                (f"FPS: {fps:.2f}", 120),
+                (f"Pipeline: {preprocess_ms:.2f} ms", 180),
+                (f"Mode: {mode}", 210)
+            ]
 
-            draw_text(
-                display_frame,
-                f"Output: {output_width}x{output_height}",
-                (10, 60)
-            )
+            if mode in ANALYSIS_MODES:
+                lines.append(
+                    (f"Objects: {len(objects)}", 240)
+                )
 
-            draw_text(
-                display_frame,
-                f"Channels: {channels} -> {output_channels}",
-                (10, 90)
-            )
-
-            draw_text(
-                display_frame,
-                f"FPS: {fps:.2f}",
-                (10, 120)
-            )
-
-            draw_text(
-                display_frame,
-                f"Preprocess: {preprocess_ms:.2f} ms",
-                (10, 180)
-            )
-
-            draw_text(
-                display_frame,
-                f"Mode: {mode}",
-                (10, 210)
-            )
+            for text, y in lines:
+                draw_text(display_frame, text, (10, y))
 
             processing_end = time.perf_counter()
 
@@ -161,7 +153,10 @@ def main():
                 logger.info("Exit requested by user")
                 break
 
+            key = ord(chr(key).lower())
+
             if key in modes:
+
                 new_mode = modes[key]
 
                 if new_mode != mode:
@@ -183,6 +178,7 @@ def main():
         return 1
 
     finally:
+
         if camera is not None:
             camera.release()
             logger.info("Camera released")

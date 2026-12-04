@@ -24,8 +24,11 @@ Under active development — Phase 1: Engineering Foundations
 - Canny edge detection
 - Binary thresholding
 - Region of Interest (ROI) extraction
-- Automated preprocessing benchmarks
-- 32 automated unit test cases
+- Morphological operations: erosion, dilation, opening, and closing
+- External contour detection and object analysis (area, perimeter, bounding box, and centroid)
+- HSV-based red, green, and blue object detection with per-frame counts
+- Shared processing pipeline and automated benchmarks across 16 modes
+- 62 automated test cases
 
 ## Technology Stack
 
@@ -40,10 +43,13 @@ Under active development — Phase 1: Engineering Foundations
 
     visionops-ai/
     ├── src/
+    │   ├── __init__.py
     │   ├── camera.py
     │   ├── metrics.py
     │   ├── display.py
     │   ├── preprocessing.py
+    │   ├── object_analysis.py
+    │   ├── pipeline.py
     │   ├── benchmark.py
     │   └── main.py
     ├── tests/
@@ -51,7 +57,11 @@ Under active development — Phase 1: Engineering Foundations
     │   ├── test_preprocessing.py
     │   ├── test_filters.py
     │   ├── test_edges.py
-    │   └── test_roi.py
+    │   ├── test_roi.py
+    │   ├── test_morphology.py
+    │   ├── test_object_analysis.py
+    │   ├── test_color_detection.py
+    │   └── test_pipeline.py
     ├── requirements.txt
     ├── README.md
     └── .gitignore
@@ -72,7 +82,7 @@ Install dependencies:
 
 Run the application:
 
-    python src/main.py
+    python -m src.main
 
 ## Keyboard Controls
 
@@ -86,6 +96,14 @@ Run the application:
 | 6 | Canny Edge Detection |
 | 7 | Binary Thresholding |
 | 8 | Region of Interest |
+| 9 | Contour detection |
+| E | Erosion |
+| D | Dilation |
+| O | Opening |
+| C | Closing |
+| R | Red object detection |
+| G | Green object detection |
+| B | Blue object detection |
 | Q / Esc | Exit application |
 
 ## Testing
@@ -101,29 +119,32 @@ Run the automated test suite:
 | Resize and Gaussian Blur | 6 |
 | Edge Detection and Thresholding | 6 |
 | Region of Interest | 6 |
-| Total | 32 |
+| Morphological Operations | 8 |
+| Object Analysis | 8 |
+| Color Detection | 8 |
+| Pipeline Integration | 6 |
+| Total | 62 |
 
 ## Performance Benchmark
 
-Run the preprocessing benchmark:
+Run the pipeline benchmark:
 
-    python src/benchmark.py
+    python -m src.benchmark
 
 ### Benchmark Methodology
 
-- Input resolution: 640 x 480
-- Input format: BGR, uint8
-- Captured frames: 30
+- Processing modes: 16
+- Camera frames captured: 30
 - Warm-up iterations per mode: 10
 - Repetitions: 5
 - Measurements per mode: 150
-- Total timed measurements: 1,200
+- Total timed measurements: 2,400 (excluding warm-up)
 
 All processing modes use the same captured frames.
 
-### Local Benchmark Results
+### Day 03 Baseline Results
 
-Recorded on November 29, 2026.
+Recorded on November 29, 2026, using eight modes and 1,200 timed measurements at 640 × 480 (BGR, uint8). This is a historical baseline, not a Day 04 benchmark result.
 
 All latency values are in milliseconds.
 
@@ -187,10 +208,18 @@ image content, and library configuration.
 - Statistical performance benchmarking
 - Expanded automated test suite
 
+### Day 04 — Classical Computer Vision & Object Analysis
+
+- Added morphology and contour-based object measurement.
+- Added color-based detection and counting for red, green, and blue objects.
+- Unified frame processing for the live camera and benchmark.
+- Expanded automated coverage from 32 to 62 test cases.
+
+Color masks are sensitive to lighting. Touching objects can merge into a single contour, and detections are counted independently in each frame without tracking or semantic classification.
+
 ## Roadmap
 
-- Classical computer vision techniques
-- Object detection with YOLO
+- Day 05: Object detection with YOLO
 - Object tracking
 - Custom dataset preparation
 - Model training and evaluation

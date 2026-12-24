@@ -230,3 +230,105 @@ Color masks are sensitive to lighting. Touching objects can merge into a single 
 - Real-time analytics dashboard
 - Docker deployment
 - MLOps and performance monitoring
+
+
+## Day 04 — Classical Computer Vision & Object Analysis
+
+### Implemented Features
+
+- Morphological operations:
+  - Erosion
+  - Dilation
+  - Opening
+  - Closing
+- External contour detection
+- Contour area and perimeter calculation
+- Bounding box extraction
+- Centroid calculation
+- Minimum area filtering
+- HSV-based color detection
+- Red, green, and blue object detection
+- Per-frame object counting
+- Shared image processing pipeline
+- Python package architecture
+- Extended performance benchmarking
+
+### Updated Architecture
+
+    src/
+    ├── __init__.py
+    ├── camera.py
+    ├── metrics.py
+    ├── display.py
+    ├── preprocessing.py
+    ├── object_analysis.py
+    ├── pipeline.py
+    ├── benchmark.py
+    └── main.py
+
+### Running the Application
+
+    python -m src.main
+
+### Additional Keyboard Controls
+
+| Key | Mode |
+|---|---|
+| 9 | Contour Detection |
+| E | Erosion |
+| D | Dilation |
+| O | Opening |
+| C | Closing |
+| R | Red Object Detection |
+| G | Green Object Detection |
+| B | Blue Object Detection |
+
+### Automated Testing
+
+    python -m pytest -q
+
+| Category | Test Cases |
+|---|---:|
+| Performance Metrics | 8 |
+| Color Conversion | 6 |
+| Resize and Blur | 6 |
+| Edge Detection | 6 |
+| Region of Interest | 6 |
+| Morphological Operations | 8 |
+| Object Analysis | 8 |
+| Color Detection | 8 |
+| Pipeline Integration | 6 |
+| Total | 62 |
+
+### Pipeline Benchmark
+
+    python -m src.benchmark
+
+Benchmark configuration:
+
+- Processing modes: 16
+- Captured frames: 30
+- Warm-up iterations: 10 per mode
+- Repetitions: 5
+- Measurements per mode: 150
+- Total timed measurements: 2400
+
+Performance metrics:
+
+- Mean latency
+- Minimum and maximum latency
+- P50, P95, and P99 latency
+- Standard deviation
+
+### Current Limitations
+
+- Color detection is sensitive to lighting conditions.
+- Connected objects may be detected as a single region.
+- Object counting is performed independently per frame.
+- Persistent object identities are not implemented.
+- Semantic object classification is not implemented.
+- Deep learning inference is not implemented yet.
+
+### Next Milestone
+
+Day 05 — Deep Learning & YOLO Object Detection

@@ -1,0 +1,55 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VisionOps • مختبر العبور</title>
+<style>
+body{background:#0c1729;color:#ebf5ff;font:17px/1.7 Tahoma,Arial;margin:auto;max-width:680px;padding:18px}
+section,article{background:#14243a;padding:18px;border:1px solid #30465f;border-radius:18px;margin:14px 0}
+small,output,b{color:#5eead4}h1,h3{margin:0}svg{display:block;max-height:210px;width:100%}
+label{display:block}input[type=range]{width:100%;accent-color:#5eead4;direction:ltr}
+button{font:inherit;background:#213954;color:white;border:1px solid #54708b;padding:6px 14px;border-radius:10px;margin:6px;cursor:pointer}
+button:hover{border-color:white}.yes{background:#096855}.no{background:#963f42}p{margin:6px 0}
+</style><small>VISIONOPS AI　 /　 BYTETRACK</small><h1>متى يُحتسب العبور؟</h1>
+<section>حرّك النقطة من اليسار إلى اليمين ثم ارجع. المنطقة الذهبية محايدة.
+<svg viewBox="0 0 640 120"><rect x="304" width="32" height="120" fill="#ffbf4233"/><path d="M320 0V120" stroke="gold"/><path d="M0 60H640" stroke="#8997a7"/><circle cy="60" r="12" id="dot" fill="#5eead4"/></svg>
+<input id="x" aria-label="موقع المركز" type="range" min="0" max="640" value="200">
+<p dir="ltr" id="state"></p><button id="fresh">تغيير رقم التتبّع</button><button onclick="location.reload()">إعادة التجربة والاختبار</button></section>
+<h3>اختبار سريع　<output id="score">0 / 5</output></h3><div id="quiz"></div>
+<script>
+const el=id=>document.getElementById(id)
+let side=0,id=7,lr=0,rl=0,total=0
+function update(){
+ const x=+el('x').value,next=x<304?-1:x>336?1:side
+ if(side && next!==side){if(next===1)lr++;else rl++}
+ side=next
+ el('dot').setAttribute('cx',x)
+ el('state').textContent='ID '+id+'　 x = '+x+'　 L2R = '+lr+'　 R2L = '+rl
+}
+el('x').oninput=update
+el('fresh').onclick=()=>{id++;side=0;update()}
+update()
+const data=[
+['لماذا نستخدم persist=True؟',['لزيادة الدقة','لربط الإطارات المتتابعة'],1,'يحتفظ المتتبّع بحالته بين الاستدعاءات على نفس البث.'],
+['تحرّك المركز من 290 إلى 330 ثم 300. كم عبورًا؟',['صفر','واحد','اثنان'],0,'لم يتجاوز المركز 336 حتى تثبت الجهة اليمنى.'],
+['اختفى المسار 7 يسارًا وظهر المسار 8 يمينًا. ماذا نسجل؟',['عبورًا واحدًا','لا عبور'],1,'لكل رقم ذاكرة مستقلة ولا نعرف إن كان الشخص نفسه.'],
+['عبر الشخص نفسه ذهابًا وإيابًا بالرقم نفسه. كم حدثًا؟',['واحد','صفر','اثنان'],2,'لكل اتجاه حدث مستقل. مجموع الأحداث لا يساوي عدد الأشخاص الفريدين.'],
+['هل يغيّر التتبّع أوزان YOLO؟',['لا','نعم'],0,'تتغير حالة المسارات فقط. لم ننفّذ عملية تدريب.']]
+data.forEach(([q,options,right,why],i)=>{
+ const card=document.createElement('article'),note=document.createElement('p')
+ note.setAttribute('aria-live','polite')
+ card.textContent=(i+1)+' • '+q
+ card.append(document.createElement('br'))
+ options.forEach((option,j)=>{
+ const button=document.createElement('button')
+ button.textContent=option
+ button.onclick=()=>{
+ const ok=j===right
+ card.querySelectorAll('button').forEach((b,k)=>{b.disabled=true;if(k===right)b.className='yes'})
+ if(ok)total++;else button.className='no'
+ note.textContent=(ok?'صحيح. ':'خطأ. الإجابة الصحيحة هي «'+options[right]+'». ')+why
+ el('score').value=total+' / 5'
+ }
+ card.append(button)
+ })
+ card.append(note)
+ el('quiz').append(card)
+})
+</script></html>

@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Model weights and generated outputs
+*.pt
+runs/
+.venv/
+outputs/

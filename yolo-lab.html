@@ -1,0 +1,61 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VisionOps • مختبر التداخل</title>
+<style>
+body{background:#0c1729;color:#ebf5ff;font:17px/1.7 Tahoma,Arial;margin:auto;max-width:680px;padding:18px}
+section,article{background:#14243a;padding:18px;border:1px solid #30465f;border-radius:18px;margin:14px 0}
+small,output,b{color:#5eead4}h1,h3{margin:0}svg{display:block;max-height:210px;width:100%}
+label{display:block}input[type=range]{width:100%;accent-color:#5eead4;direction:ltr}
+button{font:inherit;background:#213954;color:white;border:1px solid #54708b;padding:6px 14px;border-radius:10px;margin:6px;cursor:pointer}
+button:hover{border-color:white}.yes{background:#096855}.no{background:#963f42}p{margin:6px 0}
+</style><small>VISIONOPS AI　 /　 05</small><h1>متى يختفي الصندوق الثاني؟</h1>
+<section><svg viewBox="0 0 285 152" dir="ltr">
+<rect x="20" y="25" width="100" height="100" stroke="#5eead4" stroke-width="2" fill="#5eead423"/>
+<text x="20" y="18" fill="#5eead4">A · 0.92</text>
+<g id="box"><rect y="25" width="100" height="100" stroke="#ffbd64" stroke-width="2" fill="#ffbd6423"/><text y="144" fill="#ffbd64">B · 0.81</text></g></svg>
+<label>الإزاحة بالبكسل <output id="dx"></output><input type="range" min="0" max="150" value="20" id="shift"></label>
+<label>عتبة NMS <output id="limit"></output><input type="range" min="0" max="100" value="45" id="thr"></label>
+<label><input type="checkbox" id="diff"> الصندوقان من فئتين مختلفتين</label>
+<p id="answer" aria-live="polite"></p>الخط المتقطّع يبيّن الصندوق المستبعد. كلاهما تجاوز عتبة الثقة.</section>
+<h3>اختبار المقابلة　<output id="score">0 / 5</output></h3><div id="quiz"></div>
+<button onclick="location.reload()">إعادة التجربة</button>
+<script>
+const el=id=>document.getElementById(id)
+function refresh(){
+ const x=+el('shift').value,t=el('thr').value/100,w=Math.max(0,100-x),ratio=w/(200-w)
+ el('dx').value=x
+ el('limit').value=t.toFixed(2)
+ el('box').setAttribute('transform','translate('+(20+x)+' 0)')
+ const drop=ratio>t&&!el('diff').checked
+ el('box').setAttribute('stroke-dasharray',drop?'5 4':'none')
+ el('answer').textContent='IoU = '+ratio.toFixed(3)+'　•　'+(drop?'يبقى A وحده لأن ثقته أعلى':el('diff').checked?'يبقى الاثنان لاختلاف الفئة':'يبقى الاثنان لأن التداخل لم يتجاوز العتبة')
+}
+document.oninput=refresh
+refresh()
+let total=0
+const data=[
+['ثقة الهاتف 0.48 وعتبة الثقة 0.50. ماذا يظهر؟',['يظهر الهاتف','يُستبعد الهاتف'],1,'درجة الهاتف أقل من الحد المعتمد حتى لو لم يتداخل مع أي صندوق.'],
+['صندوقان لشخص من الفئة نفسها. التداخل 0.667 والعتبة 0.45. أيهما يبقى؟',['الأعلى ثقة','الأكبر مساحة','كلاهما'],0,'تبدأ NMS بالأعلى ثقة وتستبعد الآخر عند تجاوز حد التداخل.'],
+['لو رفعنا عتبة التداخل إلى 0.70 في المثال السابق؟',['يختفي الاثنان','يبقى واحد','يبقى الاثنان'],2,'التداخل 0.667 أصغر من 0.70. رفع هذه العتبة يجعل الحذف أقل صرامة.'],
+['ظهر شخص في 30 إطارًا متتاليًا. هل جمع العدادات يعطينا عدد الأشخاص المختلفين؟',['نعم','لا'],1,'هذه 30 عملية كشف. نحتاج إلى تتبع لربط ظهور الشخص بين الإطارات.'],
+['لماذا قد يستغرق predict وقتًا أطول من inference؟',['يشمل تجهيز المدخل ومعالجة المخرجات','يشمل عرض الكاميرا دائمًا'],0,'المؤقت يحيط باستدعاء التنبؤ بالكامل وينتهي قبل الرسم والعرض.']]
+data.forEach(([q,options,right,why],i)=>{
+ const card=document.createElement('article'),note=document.createElement('p')
+ note.setAttribute('aria-live','polite')
+ card.textContent=(i+1)+' • '+q
+ card.append(document.createElement('br'))
+ options.forEach((option,j)=>{
+ const button=document.createElement('button')
+ button.textContent=option
+ button.onclick=()=>{
+ const ok=j===right
+ card.querySelectorAll('button').forEach((b,k)=>{b.disabled=true;if(k===right)b.className='yes'})
+ if(ok)total++;else button.className='no'
+ note.textContent=(ok?'صحيح. ':'خطأ. الإجابة الصحيحة هي «'+options[right]+'». ')+why
+ el('score').value=total+' / 5'
+ }
+ card.append(button)
+ })
+ card.append(note)
+ el('quiz').append(card)
+})
+</script></html>

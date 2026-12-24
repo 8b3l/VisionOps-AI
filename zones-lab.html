@@ -1,0 +1,66 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VisionOps • مختبر المنطقة</title>
+<style>
+body{background:#0c1729;color:#ebf5ff;font:17px/1.7 Tahoma,Arial;margin:auto;max-width:680px;padding:18px}
+section,article{background:#14243a;padding:18px;border:1px solid #30465f;border-radius:18px;margin:14px 0}
+small,output,b{color:#5eead4}h1,h3{margin:0}svg{display:block;max-height:210px;width:100%}
+label{display:block}input[type=range]{width:100%;accent-color:#5eead4;direction:ltr}
+button{font:inherit;background:#213954;color:white;border:1px solid #54708b;padding:6px 14px;border-radius:10px;margin:6px;cursor:pointer}
+button:hover{border-color:white}.yes{background:#096855}.no{background:#963f42}p{margin:6px 0}
+</style><small>VISIONOPS AI / 05</small><h1>مؤقّتان مستقلان</h1>
+<section>أدخل المسار الأول، انتظر ثانيتين ثم أدخل الثاني. راقب توقيت كل تنبيه.
+<div><button id="a">دخول 1</button><output id="ta"></output></div>
+<div><button id="b">دخول 16</button><output id="tb"></output></div>
+<p id="log"></p></section>
+<h3>اختبار سريع　<output id="score">0 / 5</output></h3><div id="quiz"></div>
+<button onclick="location.reload()">إعادة التجربة</button>
+<script>
+const el=id=>document.getElementById(id)
+let total=0
+function participant(key,id){
+ let since=null,sent=false
+ const btn=el(key),out=el('t'+key)
+ function tick(){
+ if(since===null){out.value='خارج المنطقة';return}
+ const t=(performance.now()-since)/1000
+ if(t>=3&&!sent){sent=true;el('log').textContent+=' • تنبيه للمسار '+id}
+ out.value=t.toFixed(1)+' ث '+(sent?'🔴 تنبيه':'داخل المنطقة')
+ }
+ btn.onclick=()=>{
+ since=since===null?performance.now():null
+ sent=false
+ btn.textContent=(since===null?'دخول ':'خروج ')+id
+ tick()
+ }
+ tick()
+ setInterval(tick,100)
+}
+participant('a',1)
+participant('b',16)
+const data=[
+['بقي المسار نفسه 12 ثانية دون انقطاع. كم تنبيهًا؟',['4','واحد'],1,'تمنع علامة alerted تكرار التنبيه خلال الزيارة.'],
+['دخل الثاني بعد ثانيتين من الأول. عند تنبيه الأول كم بقي للثاني؟',['ثانيتان','ثانية','صفر'],0,'قضى الثاني ثانية واحدة من أصل ثلاث.'],
+['هل يكفي تداخل طرف الصندوق مع المنطقة للدخول؟',['نعم','لا'],1,'في هذا التطبيق نعتمد على مركز الصندوق.'],
+['اختفى المسار 0.8 ثانية. ما الحدث المتوقع؟',['EXIT','ALERT','LOST'],2,'انتهت مهلة نصف ثانية بلا رصد يؤكد الخروج.'],
+['انخفض FPS إلى النصف. ماذا يحدث لمهلة التنبيه؟',['تبقى ثلاث ثوانٍ','تصبح ست ثوانٍ'],0,'نحسب الزمن بالساعة. يظهر التنبيه في أول إطار مؤهل وقد ينقطع المسار إذا طال الفاصل.']]
+data.forEach(([q,options,right,why],i)=>{
+ const card=document.createElement('article'),note=document.createElement('p')
+ note.setAttribute('aria-live','polite')
+ card.textContent=(i+1)+' • '+q
+ card.append(document.createElement('br'))
+ options.forEach((option,j)=>{
+ const button=document.createElement('button')
+ button.textContent=option
+ button.onclick=()=>{
+ const ok=j===right
+ card.querySelectorAll('button').forEach((b,k)=>{b.disabled=true;if(k===right)b.className='yes'})
+ if(ok)total++;else button.className='no'
+ note.textContent=(ok?'صحيح. ':'خطأ. الإجابة الصحيحة هي «'+options[right]+'». ')+why
+ el('score').value=total+' / 5'
+ }
+ card.append(button)
+ })
+ card.append(note)
+ el('quiz').append(card)
+})
+</script></html>

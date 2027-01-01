@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VisionOps AI · سجلّ الأحداث</title>
+<style>
+:root{--ink:#142d36;--muted:#516873;--line:#d8e2e2;--green:#026d61;--bright:#65e5c1;--bg:#f5f8f7;--navy:#102b34;--red:#b44730;--gold:#9c5c09;--blue:#3166a5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Segoe UI",Tahoma,Arial,sans-serif}
+main,header>div{max-width:1120px;margin:auto;padding:0 26px}
+header{background:var(--navy);color:white}
+header>div,.line,.tools,.brand,.seg,.nav{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header>div,.line{justify-content:space-between}
+header>div{min-height:66px;padding-block:10px}
+.brand{font:700 20px Arial,sans-serif;letter-spacing:-.5px}
+.brand svg{color:var(--bright)}
+.brand b{color:var(--bright)}
+.status{font-size:14px;color:#c2dbda}
+header a{color:white;text-decoration:underline;text-underline-offset:4px;font-weight:600}
+main{padding-block:27px 56px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,3vw,33px);line-height:1.4}
+h2{font-size:20px}h3{font-size:17px}
+small,.muted,footer{color:var(--muted);font-size:14px}
+button,select{cursor:pointer;font:inherit;font-weight:600;font-size:14px;background:white;color:var(--ink);border:1px solid #c2d1d1;border-radius:8px;padding:8px 13px;min-height:39px;max-width:100%}
+button:hover,select:hover{background:#eaf4f0}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #467fd2;outline-offset:3px}
+button[aria-pressed=true],.solid{background:var(--green);border-color:var(--green);color:white}
+button.solid:hover{background:#05574e}
+.nav{margin:18px 0 22px;border-bottom:1px solid var(--line);gap:24px}
+.nav button{background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;font-size:16px;padding:9px 0;color:var(--muted)}
+.nav button[aria-pressed=true]{border-color:var(--green);color:var(--green)}
+[hidden]{display:none!important}
+.panel,.metrics{border:1px solid var(--line);border-radius:15px;background:white;margin-top:16px;overflow:hidden}
+.pad{padding:19px 23px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr)}
+.metrics div{padding:14px 21px}
+.metrics div+div{border-inline-start:1px solid var(--line)}
+.metrics b,.number{display:block;font:bold 31px/1.35 Arial,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);margin-top:3px;direction:ltr;text-align:right}
+.metrics span{font-size:14px;color:var(--muted)}
+.note{margin-top:15px;padding:13px 18px;border-radius:10px;background:#fff5e6;color:#764712;font-size:15px;border-inline-start:4px solid #d79a36}
+.note.good{background:#e3f5ef;color:#07594f;border-color:#238773}
+code,.mono,.clock{font:14px/1.6 Consolas,monospace;direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}
+code{padding:1px 5px;background:#edf2f4;color:#21454e;border-radius:4px}
+#session{font:14px/1.6 Consolas,monospace;max-width:100%}
+#meta{overflow-wrap:anywhere}
+.chart{margin:19px 0 7px;direction:ltr}
+.lane,.tickline{display:grid;grid-template-columns:54px 1fr;align-items:center;gap:4px}
+.track{border:0;padding:1px 6px;font:600 13px Consolas,monospace;min-height:30px;justify-self:start;color:var(--muted)}
+.rail{position:relative;height:36px;margin:0 14px 0 8px;background:linear-gradient(to right,#dbe4e4 1px, transparent 1px) 0 0/25% 100%,linear-gradient(to bottom,transparent 48%,#dfe8e7 48%,#dfe8e7 52%,transparent 52%);border-right:1px solid #dbe4e4}
+.mark{position:absolute;top:50%;transform:translate(-50%,-50%);background:var(--tone);border-radius:50%;width:11px;height:11px;min-height:0;padding:0;border:1px solid white;box-shadow:0 0 0 1px var(--tone)}
+.mark:hover,.mark:focus,.mark.selected{background:var(--tone);box-shadow:0 0 0 2px white,0 0 0 4px var(--tone);z-index:5}
+.mark.critical{border-radius:3px;z-index:2;width:15px;height:15px}
+.tickline>div{display:flex;justify-content:space-between;font:12px/1.9 monospace;color:var(--muted)}
+.legend{display:flex;gap:8px 16px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.legend i,.kind:before{content:"";display:inline-block;width:9px;height:9px;background:var(--tone);margin-inline-end:6px;border-radius:2px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:11px 20px;border-bottom:1px solid #e6eded;text-align:right;vertical-align:middle;font-variant-numeric:tabular-nums}
+th{color:var(--muted);background:#f2f6f6;font-weight:600;font-size:13px;white-space:nowrap}
+td:first-child,.nowrap,.kind{white-space:nowrap}
+tr:last-child td{border:none}
+tr.focus{background:#fff8e9}
+.kind{font-weight:600;color:var(--tone)}
+#log{max-height:475px}
+#log thead{position:sticky;top:0;z-index:5}
+#feedback:empty{display:none}
+#feedback{color:var(--red);padding-block:12px}
+#count{font-size:14px;color:var(--green);font-weight:600}
+#filters{gap:7px}
+footer{margin-top:19px;line-height:1.85}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.copy p,.copy li{font-size:15.5px;line-height:1.95;margin-top:9px}
+.copy ol{padding-inline-start:22px;margin:0}
+.copy a{color:var(--green)}
+.axis{display:flex;border-radius:6px;margin:17px 0 12px;height:22px;direction:ltr;overflow:hidden}
+.axis span{width:var(--w);background:var(--tone)}
+table .num{direction:ltr;text-align:right}
+.badge{display:inline-flex;font-size:13px;color:#046257;background:#dcf4ea;padding:3px 11px;border-radius:30px;font-weight:600}
+.mini{padding:5px 10px;min-height:32px}
+@media(max-width:750px){
+main,header>div{padding-inline:14px}.grid{grid-template-columns:1fr;gap:0}.pad{padding:15px}
+.metrics{grid-template-columns:1fr 1fr}.metrics div{padding:11px 14px}.metrics div:nth-child(3){border-inline-start:none}
+.metrics div:nth-child(n+3){border-top:1px solid var(--line)}
+.metrics b{font-size:27px}.nav{gap:19px}.nav button{font-size:15px}
+h2{font-size:18px}td,th{padding:10px 9px;font-size:13px}.mono,.clock{font-size:12px}
+#log td:last-child{min-width:100px}#log .utc{display:none}.brand{font-size:17px}.status{font-size:12px}
+.line>*{min-width:0}.tools{gap:7px}.chart{margin-inline:0}.legend{gap:5px 10px}
+body{font-size:15px}.rail{margin-right:9px}button,select{padding:7px 9px}
+}
+</style>
+</head>
+<body>
+<header><div>
+<div class="brand" dir="ltr"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M2 10V2h8M18 2h8v8M26 18v8h-8M10 26H2v-8"/><circle cx="14" cy="14" r="5"/></svg><span>VisionOps <b>AI</b></span></div>
+<div class="tools status"><span id="status">جارٍ التحميل…</span><a id="api" dir="ltr" href="/docs" target="_blank" rel="noopener">API ↗</a></div>
+</div></header>
+<main>
+<div class="line"><h1 id="title">مراجعة جلسات الكاميرا</h1><button id="refresh">تحديث البيانات</button></div>
+<nav class="nav"><button data-view="decision" hidden>قرار التدريب</button><button data-view="history">سجل الأحداث</button><button data-view="audit">فحص العدّ</button></nav>
+<div id="feedback" role="alert"></div>
+<section id="decision" class="copy" hidden><!-- REVIEW --></section>
+<section id="history" hidden>
+<div class="line"><div><h2 id="source">اختيار جلسة</h2><div id="meta" class="muted"></div></div>
+<select id="session" aria-label="الجلسة والكاميرا" dir="ltr"></select></div>
+<div class="note" id="empty" hidden></div>
+<div id="data" hidden>
+<div class="metrics" id="metrics"></div>
+<div id="flag" class="line note" hidden><span id="flagText"></span><button class="mini" id="flagGo"></button></div>
+<div class="panel pad">
+<div class="line"><h2>الأحداث حسب المسار</h2><small>الوقت بالثواني من بداية الجلسة</small></div>
+<div id="chart" class="chart"></div><div class="legend" id="legend"></div>
+<div class="muted" style="margin-top:12px">اختر نقطة لعرض أحداث إطارها، أو رقمًا لعرض مسار كامل. قد يتغيّر رقم المسار للشخص نفسه.</div>
+</div>
+<div class="panel" id="list">
+<div class="line pad"><div id="filters" class="tools">
+<select id="kind" aria-label="نوع الحدث"></select><select id="track" aria-label="رقم المسار"></select>
+<button id="reset">عرض الكل</button></div><span id="count" aria-live="polite"></span></div>
+<div class="scroll" id="log"><table>
+<thead><tr><th>الثانية</th><th>الإطار</th><th>المسار</th><th>الحدث</th><th>التفاصيل</th><th class="utc" dir="ltr">UTC</th></tr></thead><tbody id="rows"></tbody>
+</table></div>
+</div>
+<p id="clockNote" class="muted" style="margin-top:10px"></p>
+</div></section>
+<section id="audit" class="copy" hidden>
+<div class="panel pad"><div class="line"><h2>هل يظهر شخص إضافي؟</h2><span class="badge" id="auditStatus"></span></div>
+<p id="auditIntro"></p>
+<ol><li>خلّ الخلفية ثابتة، وأغلق أي برنامج يستخدم الكاميرا. شغّل <code>Check-Camera.cmd</code> من مجلد المشروع على ويندوز وأنت وحدك.</li>
+<li>اتبع التعليمات على الشاشة لمدة 34 ثانية. انتقل لليسار ثم اليمين، اخرج بالكامل، ثم ارجع للمنتصف. الاتجاهات حسب الصورة المعروضة.</li>
+<li>انتظر انتهاء المقارنة بعد إغلاق الكاميرا. ارجع إلى خدمة V11 المحلية واضغط «تحديث البيانات». يبقى تقرير الفحص في <code>outputs/audit101_*/audit.json</code>.</li></ol></div>
+<div id="results" hidden>
+<div class="panel"><div class="pad"><h2>عدّ الأشخاص في العينات الثابتة</h2><p class="muted" id="auditMeta"></p></div>
+<div class="scroll"><table><thead><tr><th>المسار أو الكاشف</th><th>إعداد المقارنة</th><th>عدّ صحيح</th><th>عدد زائد</th><th>شخص مفقود</th><th>ظهور في الفراغ</th></tr></thead><tbody id="cases"></tbody></table></div></div>
+<div class="note" id="verdict"></div>
+</div>
+<div class="panel pad"><h3>كيف نقرأ النتيجة؟</h3><p>نراجع أولًا مخرجات التتبع والكشف على الصور نفسها. إذا قلّ العدّ الزائد مع حذف الصناديق المتداخلة، نختبر احتمال تكرار الصناديق. وإذا استمر ظهور شخص في المشهد الفارغ، نفحص الخلفية. أي إعداد يخفي شخصًا حقيقيًا يحتاج مراجعة مستقلة قبل اعتماده.</p>
+<p class="muted">هذا الفحص يقيس العدد في مشهد فيه صفر أو شخص واحد. لا يقيس صحة إسناد المعدات، ولا يثبت جودة العدّ مع شخصين. الصور تبقى في الذاكرة أثناء الفحص.</p></div>
+</section>
+<footer>تُعرض تنبيهات المنطقة وطلبات مراجعة معدات الوقاية كوقائع سجّلها البرنامج. يحتاج تأكيد المخالفة إلى مراجعة بشرية.</footer>
+</main>
+<script>
+const SNAPSHOT=null;
+const $=id=>document.getElementById(id);
+const names={ALERT:'تنبيه منطقة',PPE_REVIEW:'مراجعة معدات',CROSS:'عبور',ENTER:'دخول',EXIT:'خروج',LOST:'فقد المسار'};
+const colors={ALERT:'#b4432f',PPE_REVIEW:'#995908',CROSS:'#2d61a8',ENTER:'#087460',EXIT:'#556e7a',LOST:'#785294'};
+let data=[],sessions=[],focus=null,generation=0;
+function display(id){
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===id)));
+  for(const name of ['decision','history','audit']) $(name).hidden=id!==name;
+}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>display(b.dataset.view));
+function el(tag,content,klass){
+  const item=document.createElement(tag);
+  if(content!==undefined)item.textContent=content;
+  if(klass)item.className=klass;
+  return item;
+}
+function option(target, text, value){$(target).add(new Option(text,value))}
+function selectFrame(n){
+  display('history');focus=n;$('kind').value='';$('track').value='';render();
+  $('list').scrollIntoView({block:'nearest'});
+}
+function trackName(n){return 'ID '+n}
+function details(e){
+  if(e.kind==='CROSS')return e.direction==='L2R'?'من اليسار إلى اليمين':'من اليمين إلى اليسار';
+  if(e.kind==='PPE_REVIEW')return (e.part==='helmet'?'خوذة':'سترة')+' · '+e.seconds.toFixed(2)+' ث · '+(e.in_zone?'داخل المنطقة':'خارج المنطقة');
+  if(e.kind==='ENTER')return 'بدء الزيارة';
+  return 'بقاء '+e.dwell_s.toFixed(2)+' ث';
+}
+function render(){
+  let list=data.filter(e=>(!focus||e.frame_id===focus)&&(!$('kind').value||$('kind').value===e.kind)
+    &&(!$('track').value||Number($('track').value)===e.track_id));
+  $('count').textContent=(focus?'الإطار '+focus+'   •   ':'')+list.length+' من '+data.length;
+  let body=$('rows');body.replaceChildren();
+  for(const e of list){
+    const tr=el('tr');if(focus)tr.className='focus';
+    const tag=el('td',names[e.kind],'kind');tag.style.setProperty('--tone',colors[e.kind]);
+    let clock=el('td',e.utc ? e.utc.slice(11,23) : '—','mono utc');
+    if(e.utc) clock.title=e.utc;
+    tr.append(el('td',e.elapsed_s.toFixed(3),'clock'),el('td',e.frame_id,'mono'),
+      el('td','#'+e.track_id,'mono'),tag,el('td',details(e)),clock);
+    body.append(tr);
+  }
+  if(!list.length){
+    const tr=el('tr'),td=el('td','لا توجد أحداث تطابق هذا الاختيار. جرّب عرض الكل.');td.colSpan=6;
+    tr.append(td);body.append(tr);
+  }
+  $('log').scrollTop=0;
+  document.querySelectorAll('.mark').forEach(node=>{
+    const active=Number(node.dataset.frame)===focus;
+    node.classList.toggle('selected',active);
+    node.style.opacity=!focus||active?'1':'.33';
+  });
+}
+function chart(ids){
+  const target=$('chart');target.replaceChildren();
+  const end=Math.max(5,Math.ceil(data.reduce((n,e)=>Math.max(n,e.elapsed_s),0)/5)*5);
+  const ticks=el('div',undefined,'tickline');ticks.append(el('span'));
+  const scale=el('div');
+  for(let i=0;i<=4;i++)scale.append(el('span',String(i*end/4)));
+  ticks.append(scale);target.append(ticks);
+  for(const id of ids){
+    let lane=el('div',undefined,'lane'),rail=el('div',undefined,'rail');
+    const label=el('button',trackName(id),'track');
+    label.onclick=()=>{focus=null;$('kind').value='';$('track').value=String(id);render()};
+    const spans=[];
+    const width=Math.max(190,Math.min(951,window.innerWidth-165));
+    for(const e of data.filter(e=>e.track_id===id)){
+      const x=width*e.elapsed_s/end;
+      let tier=spans.findIndex(last=>x-last>17);
+      if(tier<0)tier=spans.length;
+      spans[tier]=x;
+      const mark=el('button',undefined,'mark'+(['PPE_REVIEW','ALERT'].includes(e.kind)?' critical':''));
+      mark.style.left=(100*e.elapsed_s/end)+'%';mark.style.setProperty('--tone',colors[e.kind]);
+      mark.style.top=(18+tier*18)+'px';mark.dataset.frame=e.frame_id;
+      mark.title=names[e.kind]+' · '+e.elapsed_s.toFixed(3)+' ث · الإطار '+e.frame_id;
+      mark.setAttribute('aria-label',mark.title+' · '+trackName(id));
+      mark.onclick=()=>selectFrame(e.frame_id);
+      rail.append(mark);
+    }
+    rail.style.height=(36+(spans.length-1)*18)+'px';
+    lane.append(label,rail);target.append(lane);
+  }
+  $('legend').replaceChildren();
+  for(const [k,name] of Object.entries(names)){
+    const item=el('span');item.style.setProperty('--tone',colors[k]);
+    item.append(el('i'),document.createTextNode(name));$('legend').append(item);
+  }
+}
+function draw(){
+  focus=null;
+  $('data').hidden=!data.length;$('empty').hidden=!!data.length;
+  if(!data.length){
+    $('source').textContent='لا توجد أحداث معروضة';$('meta').textContent='';
+    $('empty').textContent='شغّل الخدمة من مجلد V10 الذي يحتوي على outputs. إذا انتهت الجلسة بدون أحداث فلن يظهر سجل لها.';
+    return;
+  }
+  const head=data[0],ids=[...new Set(data.map(e=>e.track_id))];
+  $('source').textContent='الكاميرا '+head.camera+'  ·  '+head.model;
+  $('meta').textContent=ids.length+' معرّفات تتبّع في الأحداث المسجّلة';
+  $('track').replaceChildren();option('track','كل المسارات','');ids.forEach(id=>option('track',trackName(id),String(id)));
+  $('kind').value='';$('metrics').replaceChildren();
+  for(const [text,key] of [['إجمالي الأحداث',null],['حركات العبور','CROSS'],['تنبيهات المنطقة','ALERT'],['طلبات مراجعة المعدات','PPE_REVIEW']]){
+    const card=el('div');card.append(el('span',text),el('b',key?data.filter(e=>e.kind===key).length:data.length));
+    $('metrics').append(card);
+  }
+  const undated=data.filter(e=>!e.utc).length;
+  $('clockNote').textContent=undated?'الوقت نسبي لبداية الجلسة. لا يتوفر توقيت UTC لـ '+undated+' حدثًا، وتُستبعد هذه الأحداث عند تصفية الوقت المطلق.':'وقت UTC مأخوذ من السجل. مرّر المؤشر على الوقت لعرض التاريخ الكامل.';
+  const groups=new Map();
+  for(const e of data.filter(e=>e.kind==='ALERT')){
+    if(!groups.has(e.frame_id))groups.set(e.frame_id,new Set());
+    groups.get(e.frame_id).add(e.track_id);
+  }
+  const coincident=[...groups].filter(([n,group])=>group.size>1);
+  $('flag').hidden=!coincident.length;
+  if(coincident.length){
+    const [frame,group]=coincident[0];
+    $('flagText').textContent='الإطار '+frame+' سجّل تنبيه منطقة لأكثر من مسار في اللحظة نفسها. راجع المعرّفات '+[...group].join('، ')+'.';
+    $('flagGo').textContent='فحص الإطار '+frame;
+    $('flagGo').onclick=()=>selectFrame(frame);
+  }
+  chart(ids);render();
+}
+function drawAudit(a){
+  $('results').hidden=a.status!=='available';
+  const ok=a.status==='available';
+  $('auditStatus').textContent={pending:'بانتظار التجربة',available:'تقرير متاح',invalid:'تعذّرت قراءة التقرير',incomplete:'عينة غير مكتملة'}[a.status];
+  $('auditIntro').textContent=ok?'هذه نتائج آخر فحص مستقل عن جلسة سجلّ الأحداث. يمكن تكراره بنفس الخطوات.':
+    a.status==='incomplete'?'لم تتوفر عينات في كل المراحل. أعد الفحص قبل المقارنة.':
+    'تعمل خدمة الأحداث من دون هذا الفحص. نحتاجه لمعرفة سبب العدّ الزائد قبل تعديل النموذج.';
+  if(!ok)return;
+  const cols={tracked:'بعد التتبّع',ppe:'كاشف المعدات',coco:'كاشف الأشخاص العام'};
+  const base=a.counts.tracked['conf_0.50'];
+  $('auditMeta').textContent=base.single_frames+' عيّنة لشخص واحد، و'+base.empty_frames+' عيّنة للفراغ. كل صف يعيد تقييم العينات نفسها.';
+  $('cases').replaceChildren();
+  for(const [model,configs] of Object.entries(a.counts)){
+    for(const [key,r] of Object.entries(configs)){
+      const tr=el('tr');
+      if(model==='tracked'&&key==='conf_0.50')tr.className='focus';
+      for(const value of [cols[model],key.includes('nms')?'0.50 + NMS 0.45':key.slice(5),
+        r.exact_count+' / '+r.samples,r.extra,r.missed,r.false_presence])tr.append(el('td',value));
+      $('cases').append(tr);
+    }
+  }
+  $('verdict').textContent='مع عتبة الشخص 0.50 ظهرت صناديق متداخلة في '+base.overlapping_extra+' من '+base.extra+' عيّنات للعدّ الزائد بعد التتبّع. '+
+    (base.false_presence?'افحص الأجسام الثابتة في الخلفية أولًا.':'لم يظهر شخص في عيّنات الفراغ بهذه العتبة.')+' لم تتغيّر أي إعدادات تلقائيًا.';
+}
+async function load(path){
+  const res=await fetch(path,{cache:'no-store'});
+  if(!res.ok)throw Error('تعذّرت قراءة الخدمة. تأكد من تشغيل V11 ثم أعد التحديث.');
+  return res.json();
+}
+async function selectSession(){
+  const token=++generation, current=sessions[Number($('session').value)];
+  $('data').hidden=true;$('feedback').textContent='';
+  if(!current){data=[];draw();return}
+  let entries=[];
+  if(SNAPSHOT)entries=SNAPSHOT.events;
+  else{
+    const q=new URLSearchParams({camera:current.camera,session:current.session,limit:250});
+    while(true){
+      const res=await load('/events?'+q);
+      if(token!==generation)return;
+      entries.push(...res.items);
+      if(res.next_after==null)break;
+      q.set('after_id',res.next_after);
+    }
+  }
+  data=entries.sort((a,b)=>a.frame_id-b.frame_id || (a.id||0)-(b.id||0));
+  draw();
+}
+function failure(error){
+  $('feedback').textContent=error.message;$('status').textContent='تعذّر الاتصال';
+}
+async function refresh(){
+  $('refresh').disabled=true;
+  try{
+    let audit={status:'pending'};
+    const prev=sessions[Number($('session').value)];
+    if(SNAPSHOT){
+      $('title').textContent='مراجعة المشروع وقرار التدريب';
+      $('status').textContent='تقرير محفوظ  ·  31 ديسمبر 2026';
+      $('api').hidden=$('refresh').hidden=true;
+      sessions=[SNAPSHOT.events[0]];
+    }else{
+      const [health,items,check]=await Promise.all([load('/health'),load('/sessions'),load('/diagnostics')]);
+      $('status').textContent='متصل محليًا  ·  '+(health.database==='postgresql'?'PostgreSQL':'SQLite')+'  ·  V11';
+      sessions=items;audit=check;
+    }
+    drawAudit(audit);
+    $('session').replaceChildren();
+    sessions.forEach((s,i)=>option('session','CAM '+s.camera+'  /  '+s.session,String(i)));
+    $('session').hidden=!sessions.length;
+    const restore=sessions.findIndex(s=>s.camera===prev?.camera&&s.session===prev?.session);
+    if(restore>=0)$('session').value=String(restore);
+    await selectSession();
+  }catch(error){failure(error)}
+  finally{$('refresh').disabled=false}
+}
+$('session').onchange=()=>selectSession().catch(failure);
+$('refresh').onclick=refresh;
+option('kind','كل الأحداث','');
+for(const [code,name] of Object.entries(names))option('kind',name,code);
+$('kind').onchange=$('track').onchange=()=>{focus=null;render()};
+$('reset').onclick=()=>{focus=null;$('kind').value=$('track').value='';render()};
+if(SNAPSHOT){
+  document.querySelector('[data-view="decision"]').hidden=false;
+  $('goto144').onclick=()=>selectFrame(144);
+  $('gotoAudit').onclick=()=>{display('audit');window.scrollTo(0,0)};
+}
+display(SNAPSHOT?'decision':'history');refresh();
+</script>
+</body></html>

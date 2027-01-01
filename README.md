@@ -1,263 +1,107 @@
-
 # VisionOps AI
 
-An end-to-end computer vision and real-time video analytics
-platform focused on AI engineering, model optimization,
-deployment, and production-oriented software development.
+VisionOps turns a single camera feed into a filterable timeline of **line crossings, zone visits and protective equipment (PPE) reviews**. The Arabic dashboard shows what the tracker sees, how long a person has stayed in a zone and which events need a human decision.
 
-## Project Status
+[Run the demo](#run-the-demo) · [Architecture](#architecture) · [Validation](#validation) · [Camera setup](#camera-setup) · [دليل التشغيل بالعربية](V12.md)
 
-Under active development — Real-time detection, tracking and CPU benchmarking
+![VisionOps simulation with two tracked people, a crossing line, a monitored zone and an event history](docs/dashboard.png)
 
-## Implemented Features
+*Scripted demo, seven seconds in. Track 11 has stayed in the zone long enough to trigger an alert. The green banner reports two events recovered after the browser reconnected.*
 
-- Real-time video capture
-- Modular software architecture
-- Object-oriented video capture engine
-- Independent performance monitoring
-- FPS and processing latency measurement
-- Exception handling and resource cleanup
-- Structured console logging
-- Color space conversion (BGR, RGB, Grayscale, HSV)
-- Image resizing and interpolation
-- Gaussian blur and noise reduction
-- Canny edge detection
-- Binary thresholding
-- Region of Interest (ROI) extraction
-- Morphological operations: erosion, dilation, opening, and closing
-- External contour detection and object analysis (area, perimeter, bounding box, and centroid)
-- HSV-based red, green, and blue object detection with per-frame counts
-- Shared processing pipeline and automated benchmarks across 16 modes
-- YOLO11n person detection and ByteTrack tracking
-- Directional crossings, zone dwell alerts and JSONL logs
-- CPU benchmarks and a single-slot camera reader
-- 99 automated tests
+## Run the demo
 
-## Technology Stack
+Use Python 3.12 from a fresh checkout. The simulation runs locally without a webcam, model weights or Docker. The first launch needs internet access to install the server packages in `outputs/v12/env`.
 
-- Python 3.13
-- OpenCV
-- NumPy
-- Pytest
-- Python Logging
-- Git and GitHub
+**Windows · PowerShell**
 
-## Project Structure
+```powershell
+git clone https://github.com/8b3l/VisionOps-AI.git
+cd VisionOps-AI
+py -3.12 -m venv .venv
+.\Start-V12.cmd
+```
 
-    visionops-ai/
-    ├── src/
-    │   ├── __init__.py
-    │   ├── camera.py
-    │   ├── metrics.py
-    │   ├── display.py
-    │   ├── preprocessing.py
-    │   ├── object_analysis.py
-    │   ├── pipeline.py
-    │   ├── benchmark.py
-    │   ├── detection_results.py, crossing.py, zones.py
-    │   ├── yolo_demo.py, yolo_live.py, yolo_track.py, yolo_zones.py
-    │   ├── perf_lab.py
-    │   └── main.py
-    ├── tests/
-    │   ├── test_metrics.py
-    │   ├── test_preprocessing.py
-    │   ├── test_filters.py
-    │   ├── test_edges.py
-    │   ├── test_roi.py
-    │   ├── test_morphology.py
-    │   ├── test_object_analysis.py
-    │   ├── test_color_detection.py
-    │   ├── test_pipeline.py
-    │   ├── test_detection_results.py, test_crossing.py
-    │   └── test_zones.py, test_perf_lab.py
-    ├── requirements-perf.txt
-    ├── requirements.txt
-    ├── README.md
-    └── .gitignore
+**Linux · from the project root**
 
-## Getting Started
+```bash
+python3.12 -m venv .venv
+.venv/bin/python -m visionops_live
+```
 
-Create a virtual environment:
+1. Open [the dashboard](http://127.0.0.1:8012/) and select **تجربة المحاكاة** (Run simulation).
+2. After two events appear, select **اختبار الانقطاع** (Test disconnect). The browser disconnects for five seconds while the server continues recording events.
+3. At 24 seconds, look for **15/15** events matching the API. Click **تنزيل التقرير** (Download report) before starting another session. Stop the server with Ctrl+C.
 
-    python -m venv .venv
+The demo uses scripted detections and an isolated SQLite database. [A regression test](tests/test_v12_worker.py) compares its output with the camera rules on all 241 scripted frames.
 
-Activate the virtual environment on Windows PowerShell:
+## Architecture
 
-    .\.venv\Scripts\Activate.ps1
+```mermaid
+flowchart TD
+    A[Camera 0] --> B[Latest frame]
+    B --> C[YOLO and ByteTrack]
+    C --> D[Crossings, zones and PPE]
+    D --> E[Session manager]
+    S[Scripted tracks and rules] --> E
+    E --> F[(Event store)]
+    F --> G[FastAPI]
+    E -->|Live state| G
+    G -->|WebSocket and HTTP| H[Dashboard]
+```
 
-Install dependencies:
+| Decision | How it works | Trade-off |
+| --- | --- | --- |
+| Keep one pending frame | [The reader](src/perf_lab.py) replaces a waiting frame when a newer one arrives. | Limits backlog. Fast movements can still go unobserved. |
+| Separate alerts from judgments | [PPE rules](src/ppe_rules.py) associate a helmet or vest with a tracked person. A missing-equipment signal must persist for two seconds. | Ambiguous evidence stays unresolved. A review request needs human verification. |
+| Resume by event ID | [The server](visionops_live/server.py) reads committed events after the last ID received for that session. [The client](visionops_live/web/app.js) deduplicates by ID and compares the result with the API. | Recovers event history. Video from the interruption is unavailable. |
 
-    python -m pip install -r requirements.txt
+Live sessions use SQLite by default. PostgreSQL is optional through [Docker Compose](compose.v11.yaml). The application stores event metadata and summaries locally. The camera preview stays in memory. See the [session manager](visionops_live/hub.py) and [storage layer](visionops_events/storage.py).
 
-Run the application:
+## Validation
 
-    python -m src.main
+| Experiment | Measured result | Scope |
+| --- | --- | --- |
+| Scripted browser session | 15 of 15 events matched the API. Two events recovered after a five-second interruption, zero duplicate deliveries. | WebSocket recovery and event consistency |
+| Windows webcam, ONNX Runtime on CPU | 235 processed frames in 60.126 seconds at **3.89 FPS**. The reader replaced 1,570 pending frames. | One 640 × 480 webcam session with a 640 × 640 model input |
+| Same webcam session | 34 events matched the API, including 12 crossings, two zone alerts and seven PPE reviews. | Counts describe the program's output. Detection accuracy requires independent labels. |
 
-## Keyboard Controls
+[Implementation and validation notes](https://github.com/8b3l/VisionOps-AI/pull/1) · [Earlier CPU benchmarks](CPU-results.md) · [Exploratory PPE evaluation](results/README.md)
 
-| Key | Processing Mode |
-|---|---|
-| 1 | Original |
-| 2 | Grayscale |
-| 3 | HSV Value |
-| 4 | Resize 50% |
-| 5 | Gaussian Blur |
-| 6 | Canny Edge Detection |
-| 7 | Binary Thresholding |
-| 8 | Region of Interest |
-| 9 | Contour detection |
-| E | Erosion |
-| D | Dilation |
-| O | Opening |
-| C | Closing |
-| R | Red object detection |
-| G | Green object detection |
-| B | Blue object detection |
-| Q / Esc | Exit application |
+A track ID belongs to a session and can change after occlusion. One person can cross repeatedly. The current build runs one source at a time and has not been validated for workplace safety decisions.
 
-## Testing
+**Next experiment**
 
-Run the automated test suite:
+Compare preview enabled and disabled under matched conditions. Measure tracking time, JPEG encoding time and frame gaps before adding another source.
 
-    python -m pytest -v
+## Camera setup
 
-| Test Category | Test Cases |
-|---|---:|
-| Performance Metrics | 8 |
-| Color Conversion and Display | 6 |
-| Resize and Gaussian Blur | 6 |
-| Edge Detection and Thresholding | 6 |
-| Region of Interest | 6 |
-| Morphological Operations | 8 |
-| Object Analysis | 8 |
-| Color Detection | 8 |
-| Pipeline Integration | 6 |
-| Detection results | 8 |
-| Tracking and crossings | 10 |
-| Zone events | 11 |
-| Performance lab | 8 |
-| Total | 99 |
+Use a trusted local `ppe_v3.pt` checkpoint with classes `person`, `helmet`, `no_helmet`, `vest` and `no_vest`. Weights are excluded from the repository. The public demo works independently.
 
-## Performance Benchmark
+From the project root on Windows, stop the demo server and run the following in the camera environment. Skip the export step if a compatible export and benchmark already exist.
 
-Run the pipeline benchmark:
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt onnx onnxruntime
+.\.venv\Scripts\python.exe -m src.ppe_bench --model ppe_v3.pt
+.\Start-V12.cmd
+```
 
-    python -m src.benchmark
+Follow the benchmark prompt to capture sample frames. The [camera session](src/ppe_ops.py) selects the latest compatible pair of `ppe_v3.onnx` and `benchmark.json` under `outputs/ppe_bench_*/`. Choose **تشغيل الكاميرا** (Start camera). The timer starts after three warm-up frames.
 
-### Benchmark Methodology
+## Tests
 
-- Processing modes: 16
-- Camera frames captured: 30
-- Warm-up iterations per mode: 10
-- Repetitions: 5
-- Measurements per mode: 150
-- Total timed measurements: 2,400 (excluding warm-up)
+Use a separate environment for headless OpenCV. Tests use synthetic frames and temporary databases. Run these commands from the project root on Windows.
 
-All processing modes use the same captured frames.
+```powershell
+py -3.12 -m venv outputs/test-env
+.\outputs\test-env\Scripts\python.exe -m pip install -r requirements-test.txt
+.\outputs\test-env\Scripts\python.exe -m pytest -q -rs
+```
 
-### Day 03 Baseline Results
+A local Python 3.12 run passed **193 tests** with SQLite and skipped one PostgreSQL test. Enabling a disposable PostgreSQL 16 database expanded the parameterized suite to **219 passing tests**. [The CI workflow](.github/workflows/tests.yml) runs both backends on pull requests to `main` and pushes to `main`. Neither configuration measures model accuracy.
 
-Recorded on November 29, 2026, using eight modes and 1,200 timed measurements at 640 × 480 (BGR, uint8). This is a historical baseline, not a Day 04 benchmark result.
+## Explore the code
 
-All latency values are in milliseconds.
-
-| Mode | Mean | P50 | P95 | P99 | Max |
-|---|---:|---:|---:|---:|---:|
-| Original | 0.0004 | 0.0003 | 0.0004 | 0.0016 | 0.0099 |
-| Grayscale | 0.0886 | 0.0832 | 0.1210 | 0.1443 | 0.1659 |
-| HSV Value | 0.2155 | 0.2274 | 0.2756 | 0.3856 | 0.4670 |
-| Resize | 0.1360 | 0.1218 | 0.2044 | 0.3090 | 0.3401 |
-| Gaussian Blur | 0.2298 | 0.2156 | 0.3195 | 0.3743 | 0.4243 |
-| Canny | 0.4178 | 0.3694 | 0.8735 | 1.0634 | 1.4687 |
-| Threshold | 0.0850 | 0.0853 | 0.1021 | 0.1170 | 0.1756 |
-| ROI | 0.0181 | 0.0175 | 0.0214 | 0.0339 | 0.0762 |
-
-### Benchmark Observations
-
-- Canny was the most computationally expensive
-  preprocessing mode in this experiment.
-- ROI extraction had a low computational cost.
-- Original mode returns the input frame without
-  performing an image transformation.
-- Percentile metrics reveal latency variation
-  beyond the average processing time.
-
-### Limitations
-
-These preliminary results were collected during a
-single local benchmark experiment.
-
-The benchmark excludes camera acquisition, window
-rendering, network communication, and model inference.
-
-Results may vary depending on hardware, system load,
-image content, and library configuration.
-
-## Development Progress
-
-### Day 01 — Video Capture Foundations
-
-- Webcam capture
-- FPS and latency measurement
-- Frame information extraction
-
-### Day 02 — Software Engineering
-
-- Modular architecture
-- Object-oriented programming
-- VideoCaptureEngine
-- PerformanceMonitor
-- Exception handling and logging
-- Automated unit testing
-
-### Day 03 — Image Processing
-
-- Pixel manipulation and color spaces
-- Image resizing
-- Gaussian filtering
-- Canny edge detection
-- Binary thresholding
-- ROI extraction
-- Statistical performance benchmarking
-- Expanded automated test suite
-
-### Day 04 — Classical Computer Vision & Object Analysis
-
-- Added morphology and contour-based object measurement.
-- Added color-based detection and counting for red, green, and blue objects.
-- Unified frame processing for the live camera and benchmark.
-- Expanded automated coverage from 32 to 62 test cases.
-
-Color masks are sensitive to lighting. Touching objects can merge into a single contour, and detections are counted independently in each frame without tracking or semantic classification.
-
-
-### Day 05 — YOLO and tracking
-
-Place official YOLO11n weights in the project root as `yolo11n.pt`. Use a webcam at index 0 and run one command at a time.
-
-    python -m src.yolo_demo
-    python -m src.yolo_live
-    python -m src.yolo_track
-    python -m src.yolo_zones
-
-Use Esc to close. In zones mode J saves a frame report and R resets session counters. Zone events are logged automatically under outputs/. IDs can change after occlusion. Crossings count events, not unique people.
-
-### Day 06 — CPU performance experiments
-
-With the virtual environment active, run the baseline first. The optional packages are needed for comparison.
-
-    python -m src.perf_lab baseline
-    python -m pip install -r requirements-perf.txt
-    python -m src.perf_lab compare
-    python -m src.perf_lab serial
-    python -m src.perf_lab latest
-
-Compare uses 40 webcam frames held in RAM, ten warm-up calls per backend and three measured passes over the same frames. The detector receives square 320 inputs and filters to people with confidence 0.50 and NMS IoU 0.45. Each timed call includes preprocessing, inference and postprocessing. Camera capture, export and drawing are excluded. See outputs/perf_*/benchmark.json for raw times, counts and any backend errors. Count agreement alone cannot establish accuracy. Verify on labeled data before deployment.
-
-Serial and latest use PyTorch. The latest mode overwrites pending frames to limit backlog. Read-to-plot time excludes camera buffering and physical display delay. Open performance-lab.html locally for review questions.
-
-## Roadmap
-
-- Labeled dataset preparation, training and evaluation
-- Multi-camera RTSP, API, persistent storage and dashboard
-- Deployment and monitoring
+- [Camera worker](visionops_live/worker.py) — model loading, CPU tracking, warm-up and preview encoding.
+- [Live dashboard](visionops_live/web/) — Arabic interface, interactive event log and JSON export.
+- [Event API](visionops_events/api.py) — session history, filters and pagination.
+- [Engineering notes](docs/engineering-notes.md) — original OpenCV controls, benchmarks and development milestones.

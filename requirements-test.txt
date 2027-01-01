@@ -1,0 +1,4 @@
+# Dedicated test environment. The live camera uses opencv-python instead.
+-r requirements-v12.txt
+numpy==2.5.5
+opencv-python-headless==5.1.0.95

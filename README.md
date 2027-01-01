@@ -7,7 +7,7 @@ deployment, and production-oriented software development.
 
 ## Project Status
 
-Under active development — Phase 1: Engineering Foundations
+Under active development — Real-time detection, tracking and CPU benchmarking
 
 ## Implemented Features
 
@@ -28,7 +28,10 @@ Under active development — Phase 1: Engineering Foundations
 - External contour detection and object analysis (area, perimeter, bounding box, and centroid)
 - HSV-based red, green, and blue object detection with per-frame counts
 - Shared processing pipeline and automated benchmarks across 16 modes
-- 62 automated test cases
+- YOLO11n person detection and ByteTrack tracking
+- Directional crossings, zone dwell alerts and JSONL logs
+- CPU benchmarks and a single-slot camera reader
+- 99 automated tests
 
 ## Technology Stack
 
@@ -51,6 +54,9 @@ Under active development — Phase 1: Engineering Foundations
     │   ├── object_analysis.py
     │   ├── pipeline.py
     │   ├── benchmark.py
+    │   ├── detection_results.py, crossing.py, zones.py
+    │   ├── yolo_demo.py, yolo_live.py, yolo_track.py, yolo_zones.py
+    │   ├── perf_lab.py
     │   └── main.py
     ├── tests/
     │   ├── test_metrics.py
@@ -61,7 +67,10 @@ Under active development — Phase 1: Engineering Foundations
     │   ├── test_morphology.py
     │   ├── test_object_analysis.py
     │   ├── test_color_detection.py
-    │   └── test_pipeline.py
+    │   ├── test_pipeline.py
+    │   ├── test_detection_results.py, test_crossing.py
+    │   └── test_zones.py, test_perf_lab.py
+    ├── requirements-perf.txt
     ├── requirements.txt
     ├── README.md
     └── .gitignore
@@ -123,7 +132,11 @@ Run the automated test suite:
 | Object Analysis | 8 |
 | Color Detection | 8 |
 | Pipeline Integration | 6 |
-| Total | 62 |
+| Detection results | 8 |
+| Tracking and crossings | 10 |
+| Zone events | 11 |
+| Performance lab | 8 |
+| Total | 99 |
 
 ## Performance Benchmark
 
@@ -217,118 +230,34 @@ image content, and library configuration.
 
 Color masks are sensitive to lighting. Touching objects can merge into a single contour, and detections are counted independently in each frame without tracking or semantic classification.
 
+
+### Day 05 — YOLO and tracking
+
+Place official YOLO11n weights in the project root as `yolo11n.pt`. Use a webcam at index 0 and run one command at a time.
+
+    python -m src.yolo_demo
+    python -m src.yolo_live
+    python -m src.yolo_track
+    python -m src.yolo_zones
+
+Use Esc to close. In zones mode J saves a frame report and R resets session counters. Zone events are logged automatically under outputs/. IDs can change after occlusion. Crossings count events, not unique people.
+
+### Day 06 — CPU performance experiments
+
+With the virtual environment active, run the baseline first. The optional packages are needed for comparison.
+
+    python -m src.perf_lab baseline
+    python -m pip install -r requirements-perf.txt
+    python -m src.perf_lab compare
+    python -m src.perf_lab serial
+    python -m src.perf_lab latest
+
+Compare uses 40 webcam frames held in RAM, ten warm-up calls per backend and three measured passes over the same frames. The detector receives square 320 inputs and filters to people with confidence 0.50 and NMS IoU 0.45. Each timed call includes preprocessing, inference and postprocessing. Camera capture, export and drawing are excluded. See outputs/perf_*/benchmark.json for raw times, counts and any backend errors. Count agreement alone cannot establish accuracy. Verify on labeled data before deployment.
+
+Serial and latest use PyTorch. The latest mode overwrites pending frames to limit backlog. Read-to-plot time excludes camera buffering and physical display delay. Open performance-lab.html locally for review questions.
+
 ## Roadmap
 
-- Day 05: Object detection with YOLO
-- Object tracking
-- Custom dataset preparation
-- Model training and evaluation
-- ONNX and OpenVINO optimization
-- Multi-camera RTSP streaming
-- FastAPI backend
-- PostgreSQL and Redis integration
-- Real-time analytics dashboard
-- Docker deployment
-- MLOps and performance monitoring
-
-
-## Day 04 — Classical Computer Vision & Object Analysis
-
-### Implemented Features
-
-- Morphological operations:
-  - Erosion
-  - Dilation
-  - Opening
-  - Closing
-- External contour detection
-- Contour area and perimeter calculation
-- Bounding box extraction
-- Centroid calculation
-- Minimum area filtering
-- HSV-based color detection
-- Red, green, and blue object detection
-- Per-frame object counting
-- Shared image processing pipeline
-- Python package architecture
-- Extended performance benchmarking
-
-### Updated Architecture
-
-    src/
-    ├── __init__.py
-    ├── camera.py
-    ├── metrics.py
-    ├── display.py
-    ├── preprocessing.py
-    ├── object_analysis.py
-    ├── pipeline.py
-    ├── benchmark.py
-    └── main.py
-
-### Running the Application
-
-    python -m src.main
-
-### Additional Keyboard Controls
-
-| Key | Mode |
-|---|---|
-| 9 | Contour Detection |
-| E | Erosion |
-| D | Dilation |
-| O | Opening |
-| C | Closing |
-| R | Red Object Detection |
-| G | Green Object Detection |
-| B | Blue Object Detection |
-
-### Automated Testing
-
-    python -m pytest -q
-
-| Category | Test Cases |
-|---|---:|
-| Performance Metrics | 8 |
-| Color Conversion | 6 |
-| Resize and Blur | 6 |
-| Edge Detection | 6 |
-| Region of Interest | 6 |
-| Morphological Operations | 8 |
-| Object Analysis | 8 |
-| Color Detection | 8 |
-| Pipeline Integration | 6 |
-| Total | 62 |
-
-### Pipeline Benchmark
-
-    python -m src.benchmark
-
-Benchmark configuration:
-
-- Processing modes: 16
-- Captured frames: 30
-- Warm-up iterations: 10 per mode
-- Repetitions: 5
-- Measurements per mode: 150
-- Total timed measurements: 2400
-
-Performance metrics:
-
-- Mean latency
-- Minimum and maximum latency
-- P50, P95, and P99 latency
-- Standard deviation
-
-### Current Limitations
-
-- Color detection is sensitive to lighting conditions.
-- Connected objects may be detected as a single region.
-- Object counting is performed independently per frame.
-- Persistent object identities are not implemented.
-- Semantic object classification is not implemented.
-- Deep learning inference is not implemented yet.
-
-### Next Milestone
-
-Day 05 — Deep Learning & YOLO Object Detection
+- Labeled dataset preparation, training and evaluation
+- Multi-camera RTSP, API, persistent storage and dashboard
+- Deployment and monitoring

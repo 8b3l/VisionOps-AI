@@ -1,0 +1,48 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VisionOps • مختبر الأداء</title>
+<style>
+body{background:#0c1729;color:#ebf5ff;font:17px/1.7 Tahoma,Arial;margin:auto;max-width:680px;padding:18px}
+section,article{background:#14243a;padding:18px;border:1px solid #30465f;border-radius:18px;margin:14px 0}
+small,output,b{color:#5eead4}h1,h3{margin:0}svg{display:block;max-height:210px;width:100%}
+label{display:block}input[type=range]{width:100%;accent-color:#5eead4;direction:ltr}
+button{font:inherit;background:#213954;color:white;border:1px solid #54708b;padding:6px 14px;border-radius:10px;margin:6px;cursor:pointer}
+button:hover{border-color:white}.yes{background:#096855}.no{background:#963f42}p{margin:6px 0}
+</style><small>VISIONOPS AI / 06</small><h1>اختبر فهمك للأداء</h1>
+<section><label>متوسط زمن التنبؤ بالمللي ثانية<input type="range" min="5" max="200" value="40" id="ms"></label><output id="rate"></output><p>نفترض كاميرا بمعدل 30 إطارًا في الثانية ومعالجة متسلسلة دون تكاليف أخرى.</p></section>
+<h3>نتيجتك　<output id="score">0 / 5</output></h3><div id="quiz"></div><button onclick="location.reload()">إعادة</button>
+<script>
+const el=id=>document.getElementById(id)
+function update(){
+ const ms=+el('ms').value,fps=1000/ms
+ el('rate').value=ms+' ms • قدرة المعالجة '+fps.toFixed(1)+' FPS • تراكم تقريبي خلال 10 ثوانٍ عند حفظ الجميع '+Math.max(0,Math.round(10*(30-fps)))+' إطار'
+}
+el('ms').oninput=update
+update()
+let total=0
+const data=[
+['لماذا نستبعد أول عشر عمليات؟',['لرفع دقة الكشف','لتقليل أثر التهيئة'],1,'نقيس الأداء بعد الإحماء. يمكن قياس وقت بدء التشغيل بصورة منفصلة.'],
+['كان P95 يساوي 42 ms. ماذا يعني؟',['نحو 95% من الأزمنة لم تتجاوز 42 ms','الدقة 95%'],0,'هذه قيمة من توزيع أزمنة الاستجابة.'],
+['ماذا يفعل latest عند وصول إطار أحدث قبل استهلاك القديم؟',['يخزّن الاثنين','يستبدل الإطار المنتظر'],1,'يوجد مكان واحد لإطار ينتظر المعالجة. قد تفوتنا حركة قصيرة.'],
+['تطابق عدد الأشخاص في المحركات الثلاثة. هل ثبت تساوي الدقة؟',['نعم','لا'],1,'قد تختلف المواقع أو الأخطاء رغم تساوي العدد. نحتاج بيانات معلّمة للمقارنة.'],
+['زمن التنبؤ 20 ms والكاميرا 30 FPS. كم صورة جديدة يمكن أن تصل كل ثانية؟',['30 كحد أقصى','50'],0,'الكاميرا تحد معدل الصور الجديدة حتى لو كانت المعالجة أسرع.']]
+data.forEach(([q,options,right,why],i)=>{
+ const card=document.createElement('article'),note=document.createElement('p')
+ note.setAttribute('aria-live','polite')
+ card.textContent=(i+1)+' • '+q
+ card.append(document.createElement('br'))
+ options.forEach((option,j)=>{
+ const button=document.createElement('button')
+ button.textContent=option
+ button.onclick=()=>{
+ const ok=j===right
+ card.querySelectorAll('button').forEach((b,k)=>{b.disabled=true;if(k===right)b.className='yes'})
+ if(ok)total++;else button.className='no'
+ note.textContent=(ok?'صحيح. ':'خطأ. الإجابة الصحيحة هي «'+options[right]+'». ')+why
+ el('score').value=total+' / 5'
+ }
+ card.append(button)
+ })
+ card.append(note)
+ el('quiz').append(card)
+})
+</script></html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="visionops" content="{{TOKEN}}">
+<meta name="color-scheme" content="light">
+<title>VisionOps AI · المراقبة المباشرة</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/assets12/app.css">
+<script type="module" src="/assets12/app.js?v=122"></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="logo" viewBox="0 0 24 24"><path d="M2.5 8V5a2.5 2.5 0 0 1 2.5-2.5h3m8 0h3A2.5 2.5 0 0 1 21.5 5v3m0 8v3a2.5 2.5 0 0 1-2.5 2.5h-3m-8 0H5A2.5 2.5 0 0 1 2.5 19v-3"/><circle cx="12" cy="12" r="5"/><path d="M12 10v4m-2-2h4"/></symbol>
+<symbol id="video" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4z"/></symbol>
+<symbol id="wave" viewBox="0 0 24 24"><path d="M8.4 8.5a5 5 0 0 0 0 7M5 5a10 10 0 0 0 0 14m10.6-3.5a5 5 0 0 0 0-7M19 5a10 10 0 0 1 0 14"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></symbol>
+<symbol id="archive" viewBox="0 0 24 24"><path d="M3.5 10a9 9 0 1 1 1.1 7M3 4v6h6m3-3v5l3 2"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-10-2v15q6-1 10 1 4-2 10-1V4c-4 0-7 0-10 2v14"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1.5-1l13 8a1.2 1.2 0 0 1 0 2l-13 8A1 1 0 0 1 6 20Z"/></symbol>
+<symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
+<symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M1.5 21v-1a6 6 0 0 1 6-5.5h3a6 6 0 0 1 6 5.5v1M16 4a4 4 0 0 1 0 8m2.5 3q4 1 4 6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 7h18l-4-4m4 14H3l4 4"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M4 17c3-4 1-7 2.5-10a6 6 0 0 1 11 0C19 10 17 13 20 17H4Zm6 3q2 3 4 0M12 2V1"/></symbol>
+<symbol id="hat" viewBox="0 0 24 24"><path d="M3 16v-1a9 9 0 0 1 6-9m6 0a9 9 0 0 1 6 9v1m-11-5L9 5c2-1 4-1 6 0l-1 6M2 16h20v3H2z"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12l-5-5m5 5 5-5M3 16v4h18v-4"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M4 12h15m-6 6 6-6-6-6"/></symbol>
+<symbol id="off" viewBox="0 0 24 24"><path d="m3 3 18 18M10 5h4a2 2 0 0 1 2 2v4l6-4v10l-5-3M3 6q-1 0-1 2v9q0 2 2 2h10q1 0 2-1"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="switch" viewBox="0 0 24 24"><path d="M4 7h5m4 0h7M4 17h9m4 0h3"/><circle cx="11" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></symbol>
+</defs></svg>
+<header><div class="wrap bar">
+  <a class="brand" dir="ltr" href="/"><svg><use href="#logo"/></svg><b>VisionOps <span>AI</span></b><small>V12.2</small></a>
+  <nav><a href="/" aria-current="page"><svg><use href="#wave"/></svg>البث المباشر</a>
+  <a href="/history" target="_blank" rel="noopener"><svg><use href="#archive"/></svg>سجل الجلسات</a>
+  <button id="learn"><svg><use href="#book"/></svg>كيف يعمل؟</button></nav>
+  <div class="connection" id="socket" role="status">جارٍ الاتصال</div>
+</div></header>
+<main class="wrap">
+  <section class="intro">
+    <div><h1>المراقبة المباشرة</h1><p id="intro">ابدأ محاكاة لمدة 24 ثانية أو شغّل كاميرا الجهاز.</p></div>
+    <div class="actions">
+      <button class="primary" id="start" disabled><svg><use href="#video"/></svg>تشغيل الكاميرا</button>
+      <button id="demo" disabled><svg><use href="#play"/></svg>تجربة المحاكاة</button>
+      <button id="settings" aria-label="إعدادات الكاميرا" title="إعدادات الكاميرا"><svg><use href="#switch"/></svg></button>
+      <button class="danger" id="end" hidden><svg><use href="#stop"/></svg>إيقاف الجلسة</button>
+      <button id="interrupt" hidden><svg><use href="#wave"/></svg>اختبار الانقطاع</button>
+    </div>
+  </section>
+  <div id="notice" role="status" hidden></div>
+  <section class="metrics" aria-label="مؤشرات الجلسة">
+    <article class="teal"><div class="ic"><svg><use href="#people"/></svg></div><div><h3>الأشخاص الآن</h3><strong id="peopleCount">—</strong><small id="zoneCount">بانتظار البث</small></div></article>
+    <article class="blue"><div class="ic"><svg><use href="#arrow"/></svg></div><div><h3>حركات العبور</h3><strong id="crossings">0</strong><small id="directions" dir="ltr">0 ← &nbsp; 0 →</small></div></article>
+    <article class="amber"><div class="ic"><svg><use href="#bell"/></svg></div><div><h3>تنبيهات المنطقة</h3><strong id="alerts">0</strong><small>بعد 3 ثوانٍ</small></div></article>
+    <article class="purple"><div class="ic"><svg><use href="#hat"/></svg></div><div><h3>مراجعات المعدات</h3><strong id="reviews">0</strong><small>تحتاج تحققًا</small></div></article>
+  </section>
+  <div class="layout">
+    <section class="panel monitor">
+      <div class="row"><h2><svg><use href="#video"/></svg><span id="feedTitle">معاينة المصدر</span></h2><span class="pill" id="status">متوقف</span></div>
+      <div class="stage" id="stage">
+        <canvas id="screen" width="960" height="540" aria-label="المعاينة مع حدود المنطقة ومسارات الأشخاص"></canvas>
+        <div id="placeholder"><div class="target"><svg><use href="#logo"/></svg></div><h2 id="caption">الكاميرا متوقفة</h2><p id="hint">تبدأ المعاينة عند اختيار مصدر للبث.</p></div>
+        <span class="stageTag" id="mode" hidden></span><span class="stageClock" id="clock" dir="ltr">00:00</span>
+        <div class="meter"><i id="progress"></i></div>
+      </div>
+      <div class="under"><div><span><i class="legend box"></i>مسار شخص</span><span><i class="legend line"></i>خط العبور</span><span><i class="legend area"></i>منطقة المراقبة</span></div>
+        <span class="rate" id="rate" dir="ltr">— FPS</span></div>
+    </section>
+    <section class="panel events">
+      <div class="row"><h2>أحداث الجلسة <b class="badge" id="total">0</b></h2>
+        <select id="kind" aria-label="تصفية الأحداث"><option value="">كل الأحداث</option><option value="CROSS">العبور</option><option value="ENTER">الدخول</option><option value="EXIT">الخروج</option><option value="ALERT">تنبيهات المنطقة</option><option value="PPE_REVIEW">مراجعات المعدات</option><option value="LOST">فقد المسار</option></select>
+      </div>
+      <div class="scroll" id="list"></div>
+      <div class="tools"><span id="sync">بانتظار الجلسة</span><button id="save" disabled><svg><use href="#download"/></svg>تنزيل التقرير</button></div>
+    </section>
+  </div>
+  <section class="panel readings">
+    <div class="row"><h2>حالة المسارات</h2><span class="mono" dir="ltr" id="model">PPE V3 · ONNX · 640</span></div>
+    <div class="table"><table><thead><tr><th>المسار</th><th>الخوذة</th><th>السترة</th><th>الموقع</th><th>زمن البقاء</th></tr></thead><tbody id="tracks"></tbody></table></div>
+  </section>
+  <footer><span>المعاينة محلية ولا تُحفظ الصور. رقم المسار قد يتغير للشخص نفسه.</span><span dir="ltr" id="sid"></span></footer>
+</main>
+<dialog id="options">
+  <form method="dialog"><div class="row"><h2>إعدادات الكاميرا</h2><button aria-label="إغلاق"><svg><use href="#x"/></svg></button></div>
+    <label>مدة الجلسة <select id="duration"><option value="60">دقيقة واحدة</option><option value="300">خمس دقائق</option></select></label>
+    <label><input type="checkbox" id="preview" checked> عرض الصورة محليًا داخل المتصفح</label>
+    <p>عند إلغاء العرض تُرسل إحداثيات المسارات والأحداث فقط. يتوقف المصدر تلقائيًا بعد 25 ثانية من غياب كل اللوحات المتصلة.</p>
+    <button class="primary">تم</button></form>
+</dialog>
+<dialog id="guide">
+  <form method="dialog"><div class="row"><h2>كيف يصل الحدث إلى الشاشة؟</h2><button aria-label="إغلاق"><svg><use href="#x"/></svg></button></div></form>
+  <ol><li>تقرأ الكاميرا أحدث صورة. يكتشف YOLO الأشخاص ويتتبعهم ByteTrack. نعدّ المسارات الظاهرة عند ثقة 0.50 فأعلى.</li>
+  <li>إذا عبر مركز الصندوق خط المنتصف أو بقي في المنطقة 3 ثوانٍ، يحفظ الخادم الحدث في قاعدة البيانات برقم فريد.</li>
+  <li>ينقل WebSocket الأرقام والأحداث فورًا. عند الانقطاع يحتفظ المتصفح بآخر رقم استلمه، ويطلب الأحداث الأحدث من نفس الجلسة عند العودة.</li></ol>
+  <p>جرّب المحاكاة واضغط «اختبار الانقطاع». يتوقف اتصال هذه الصفحة 5 ثوانٍ بينما يستمر المصدر. قارن عدد الأحداث بعد العودة بسجل الخادم.</p>
+  <p>تعني «غير محسوم» أن الدليل ناقص. تتطلب طلبات مراجعة معدات الوقاية تحققًا بشريًا.</p>
+  <div id="quiz"></div>
+</dialog>
+</body></html>

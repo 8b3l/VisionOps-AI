@@ -1,0 +1,2 @@
+-r requirements-events.txt
+websockets==16.0
